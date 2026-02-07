@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>I've got a... Game</title>
     <style>
         body {
@@ -14,43 +14,43 @@
             height: 100vh;
             margin: 0;
             overflow: hidden;
+            touch-action: manipulation; /* Убирает задержку клика на телефонах */
         }
 
         #game-container {
             background: white;
-            padding: 25px;
+            padding: 20px;
             border-radius: 25px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.15);
             text-align: center;
-            width: 90%;
-            max-width: 550px;
+            width: 85%;
+            max-width: 450px;
             position: relative;
             z-index: 10;
         }
 
-        h1 { color: #333; margin-bottom: 10px; }
+        h1 { color: #333; font-size: 24px; margin-bottom: 10px; }
 
         .item-image-container {
-            height: 220px;
+            height: 180px;
             display: flex;
             justify-content: center;
             align-items: center;
-            margin: 15px 0;
+            margin: 10px 0;
         }
 
         .item-image-container img {
-            max-width: 200px;
-            max-height: 200px;
+            max-width: 160px;
+            max-height: 160px;
             border-radius: 15px;
-            animation: bounce 2s infinite;
         }
 
         .timer-bar {
             width: 100%;
-            height: 12px;
+            height: 10px;
             background-color: #eee;
-            border-radius: 6px;
-            margin-bottom: 20px;
+            border-radius: 5px;
+            margin-bottom: 15px;
             overflow: hidden;
         }
 
@@ -64,86 +64,52 @@
         .options-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 12px;
+            gap: 10px;
         }
 
         button {
             background-color: #4da6ff;
             color: white;
             border: none;
-            padding: 14px;
-            font-size: 20px;
+            padding: 15px 10px;
+            font-size: 18px;
             border-radius: 15px;
             cursor: pointer;
-            transition: transform 0.1s, background 0.2s;
-            box-shadow: 0 5px 0 #3385cc;
+            box-shadow: 0 4px 0 #3385cc;
+            -webkit-tap-highlight-color: transparent;
         }
 
         button:active {
-            transform: translateY(4px);
-            box-shadow: none;
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #3385cc;
         }
 
-        button.correct {
-            background-color: #4CAF50 !important;
-            box-shadow: 0 5px 0 #3e8e41 !important;
-        }
-
-        button.wrong {
-            background-color: #f44336 !important;
-            box-shadow: 0 5px 0 #d32f2f !important;
-        }
+        button.correct { background-color: #4CAF50 !important; box-shadow: 0 4px 0 #3e8e41 !important; }
+        button.wrong { background-color: #f44336 !important; box-shadow: 0 4px 0 #d32f2f !important; }
 
         #fireworks-canvas {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 20;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 20;
         }
 
-        #result-screen {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-        }
+        #result-screen { display: none; flex-direction: column; align-items: center; }
 
         .pie-chart {
-            width: 200px;
-            height: 200px;
-            border-radius: 50%;
+            width: 150px; height: 150px; border-radius: 50%;
             background: conic-gradient(#4CAF50 0% 0%, #f44336 0% 100%);
-            margin: 20px auto;
-            position: relative;
+            margin: 15px auto; position: relative;
         }
 
         .pie-chart::after {
-            content: "";
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 140px;
-            height: 140px;
-            background: white;
-            border-radius: 50%;
+            content: ""; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); width: 100px; height: 100px;
+            background: white; border-radius: 50%;
         }
 
         .score-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 28px;
-            font-weight: bold;
-            z-index: 2;
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); font-size: 24px; font-weight: bold; z-index: 2;
         }
     </style>
 </head>
@@ -154,8 +120,8 @@
 <div id="game-container">
     <div id="start-screen">
         <h1>I've got a...</h1>
-        <p>Listen and choose the correct sentence!</p>
-        <button onclick="startGame()" style="width: 100%; margin-top: 20px;">START ▶️</button>
+        <p>Choose the correct sentence!</p>
+        <button id="start-btn" onclick="startGame()" style="width: 100%; margin-top: 20px;">START ▶️</button>
     </div>
 
     <div id="quiz-screen" style="display: none;">
@@ -166,10 +132,8 @@
 
     <div id="result-screen">
         <h1>Your Result</h1>
-        <div class="pie-chart" id="chart">
-            <span class="score-text" id="score-display">0/0</span>
-        </div>
-        <p id="feedback-text" style="font-size: 22px; font-weight: bold;"></p>
+        <div class="pie-chart" id="chart"><span class="score-text" id="score-display">0/0</span></div>
+        <p id="feedback-text" style="font-size: 20px; font-weight: bold;"></p>
         <button onclick="location.reload()" style="margin-top: 20px;">Play Again 🔄</button>
     </div>
 </div>
@@ -191,23 +155,29 @@
     let timeLeft = 40;
     let timerInterval;
     let isAnswering = false;
+    let audioCtx = null;
 
-    // Синтетический звук "бип/динь" для салюта
+    // Инициализация звука (важно для мобилок)
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
     function playWinSound() {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (!audioCtx) return;
         const oscillator = audioCtx.createOscillator();
         const gainNode = audioCtx.createGain();
-
         oscillator.type = 'sine';
-        oscillator.frequency.setValueAtTime(500, audioCtx.currentTime);
+        oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
         oscillator.frequency.exponentialRampToValueAtTime(1000, audioCtx.currentTime + 0.1);
-        
         gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
         gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-
         oscillator.connect(gainNode);
         gainNode.connect(audioCtx.destination);
-
         oscillator.start();
         oscillator.stop(audioCtx.currentTime + 0.3);
     }
@@ -221,7 +191,8 @@
     }
 
     function startGame() {
-        speak(""); 
+        initAudio(); // Активируем звук
+        speak("");    // Активируем голос
         document.getElementById('start-screen').style.display = 'none';
         document.getElementById('quiz-screen').style.display = 'block';
         loadQuestion();
@@ -256,9 +227,7 @@
         options.forEach(opt => {
             const btn = document.createElement('button');
             btn.textContent = opt;
-            btn.onclick = () => {
-                checkAnswer(btn, opt === correctSentence);
-            };
+            btn.onclick = () => checkAnswer(btn, opt === correctSentence);
             optionsContainer.appendChild(btn);
         });
     }
@@ -267,8 +236,10 @@
         timeLeft--;
         const percentage = (timeLeft / 40) * 100;
         const timerBar = document.getElementById('timer');
-        timerBar.style.width = percentage + '%';
-        if (timeLeft < 10) timerBar.style.backgroundColor = '#f44336';
+        if (timerBar) {
+            timerBar.style.width = percentage + '%';
+            if (timeLeft < 10) timerBar.style.backgroundColor = '#f44336';
+        }
         if (timeLeft <= 0) {
             clearInterval(timerInterval);
             checkAnswer(null, false);
@@ -287,20 +258,17 @@
         if (isCorrect) {
             if(btn) btn.classList.add('correct');
             score++;
-            speak(correctSentence); // Озвучиваем правильный ответ
-            playWinSound(); // Короткий звук успеха
+            speak(correctSentence);
+            playWinSound();
             launchFireworks();
-            setTimeout(nextQuestion, 2500);
+            setTimeout(nextQuestion, 2200);
         } else {
             if(btn) btn.classList.add('wrong');
             buttons.forEach(b => {
-                if (b.textContent === correctSentence) {
-                    b.classList.add('correct');
-                }
+                if (b.textContent === correctSentence) b.classList.add('correct');
             });
-            // Озвучка ошибки: Упс + правильный вариант
             speak(`Oops! ${correctSentence}`);
-            setTimeout(nextQuestion, 4000);
+            setTimeout(nextQuestion, 3500);
         }
     }
 
@@ -312,19 +280,15 @@
     function endGame() {
         document.getElementById('quiz-screen').style.display = 'none';
         document.getElementById('result-screen').style.display = 'flex';
-        
         const percentage = (score / questions.length) * 100;
-        const chart = document.getElementById('chart');
-        chart.style.background = `conic-gradient(#4CAF50 0% ${percentage}%, #f44336 ${percentage}% 100%)`;
-        
+        document.getElementById('chart').style.background = `conic-gradient(#4CAF50 0% ${percentage}%, #f44336 ${percentage}% 100%)`;
         document.getElementById('score-display').textContent = `${score}/${questions.length}`;
-        
         let msg = percentage === 100 ? "Perfect! 🏆" : (percentage > 70 ? "Well done! 🌟" : "Good try! 💪");
         document.getElementById('feedback-text').textContent = msg;
         setTimeout(() => speak(msg), 500);
     }
 
-    // Fireworks
+    // Fireworks Logic
     const canvas = document.getElementById('fireworks-canvas');
     const ctx = canvas.getContext('2d');
     let particles = [];
@@ -333,12 +297,12 @@
     resize();
 
     function launchFireworks() {
-        for (let i = 0; i < 60; i++) {
+        for (let i = 0; i < 40; i++) {
             particles.push({
                 x: window.innerWidth / 2,
                 y: window.innerHeight / 2,
-                vx: (Math.random() - 0.5) * 12,
-                vy: (Math.random() - 0.5) * 12,
+                vx: (Math.random() - 0.5) * 10,
+                vy: (Math.random() - 0.5) * 10,
                 alpha: 1,
                 color: `hsl(${Math.random() * 360}, 100%, 50%)`
             });
@@ -349,10 +313,10 @@
     function animateFireworks() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         particles.forEach((p, i) => {
-            p.x += p.vx; p.y += p.vy; p.vy += 0.15; p.alpha -= 0.015;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.alpha -= 0.02;
             ctx.globalAlpha = p.alpha;
             ctx.fillStyle = p.color;
-            ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 7); ctx.fill();
+            ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill();
             if (p.alpha <= 0) particles.splice(i, 1);
         });
         if (particles.length > 0) requestAnimationFrame(animateFireworks);
